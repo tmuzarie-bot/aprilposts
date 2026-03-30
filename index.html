@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matinanga Marketing Dashboard</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #0f172a;
+    color: white;
+}
+
+header {
+    background: #020617;
+    padding: 15px;
+    text-align: center;
+    font-size: 20px;
+}
+
+.container {
+    padding: 15px;
+}
+
+.section {
+    background: #1e293b;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 8px;
+    border-bottom: 1px solid #334155;
+    font-size: 14px;
+}
+
+.status {
+    padding: 4px 8px;
+    border-radius: 5px;
+}
+
+.pending { background: orange; }
+.posted { background: green; }
+.designing { background: blue; }
+
+button {
+    padding: 5px 8px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+select {
+    padding: 5px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+📊 Matinanga Enterprises Marketing Dashboard
+</header>
+
+<div class="container">
+
+<div class="section">
+<h2>🔎 Filter by Brand</h2>
+<select onchange="filterBrand(this.value)">
+<option value="All">All</option>
+<option value="Scarlet Studios">Scarlet Studios</option>
+<option value="Helena Gifts">Helena Gifts</option>
+<option value="Vast Contractors">Vast Contractors</option>
+</select>
+</div>
+
+<div class="section">
+<h2>📅 Content Calendar (Mar 30 – Apr 30, No Sundays)</h2>
+
+<table id="calendarTable">
+<tr>
+<th>Date</th>
+<th>Brand</th>
+<th>Content</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</table>
+
+</div>
+
+<div class="section">
+<h2>📊 Progress</h2>
+<p>Scarlet Studios: <span id="scarlet">0</span></p>
+<p>Helena Gifts: <span id="helena">0</span></p>
+<p>Vast Contractors: <span id="vast">0</span></p>
+</div>
+
+</div>
+
+<script>
+
+// AUTO-GENERATE DATES (NO SUNDAYS)
+function generatePosts() {
+    const brands = ["Scarlet Studios", "Helena Gifts", "Vast Contractors"];
+    const contentTypes = [
+        "BTS / Behind Scenes",
+        "Promo / Offer",
+        "Testimonial",
+        "Before & After",
+        "Reel / Trend",
+        "Lifestyle / Showcase"
+    ];
+
+    let posts = [];
+    let start = new Date(2026, 2, 30); // March 30
+    let end = new Date(2026, 3, 30);   // April 30
+
+    let i = 0;
+
+    while (start <= end) {
+        let day = start.getDay();
+
+        if (day !== 0) { // Skip Sundays
+            let brand = brands[i % 3];
+            let content = contentTypes[i % contentTypes.length];
+
+            posts.push({
+                date: start.toDateString(),
+                brand: brand,
+                content: content
+            });
+
+            i++;
+        }
+
+        start.setDate(start.getDate() + 1);
+    }
+
+    return posts;
+}
+
+const posts = generatePosts();
+
+function loadTable(filter="All") {
+    const table = document.getElementById("calendarTable");
+
+    table.innerHTML = `
+    <tr>
+    <th>Date</th><th>Brand</th><th>Content</th><th>Status</th><th>Action</th>
+    </tr>`;
+
+    let scarlet = 0, helena = 0, vast = 0;
+
+    posts.forEach((p, i) => {
+
+        let saved = localStorage.getItem("post_"+i) || "Pending";
+
+        if(filter !== "All" && p.brand !== filter) return;
+
+        if(saved === "Posted") {
+            if(p.brand==="Scarlet Studios") scarlet++;
+            if(p.brand==="Helena Gifts") helena++;
+            if(p.brand==="Vast Contractors") vast++;
+        }
+
+        table.innerHTML += `
+        <tr>
+        <td>${p.date}</td>
+        <td>${p.brand}</td>
+        <td>${p.content}</td>
+        <td class="status ${saved.toLowerCase()}">${saved}</td>
+        <td>
+        <button onclick="markPosted(${i})">Post</button>
+        </td>
+        </tr>`;
+    });
+
+    document.getElementById("scarlet").innerText = scarlet;
+    document.getElementById("helena").innerText = helena;
+    document.getElementById("vast").innerText = vast;
+}
+
+function markPosted(i) {
+    localStorage.setItem("post_"+i, "Posted");
+    loadTable();
+}
+
+function filterBrand(brand) {
+    loadTable(brand);
+}
+
+loadTable();
+
+</script>
+
+</body>
+</html>
